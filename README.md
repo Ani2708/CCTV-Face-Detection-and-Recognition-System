@@ -1,24 +1,8 @@
 # CCTV Face Detection and Recognition System
 
-## Overview
+This project is an AI based surveillance system developed to detect, recognize, and track missing persons using facial recognition techniques. The system combines MTCNN for face detection, FaceNet for feature extraction, and Euclidean distance based similarity matching for person identification. It supports real time webcam recognition as well as multi camera tracking using CCTV style video feeds.
 
-This project is an AI-based surveillance system developed to detect, recognize, and track missing persons using facial recognition techniques. The system combines MTCNN for face detection, FaceNet for feature extraction, and Euclidean Distance-based similarity matching for person identification. It supports real-time webcam recognition as well as multi-camera tracking using CCTV-style video feeds.
-
-The project was developed as part of a Mini Project focusing on intelligent surveillance systems for missing person detection.
-
----
-
-## Features
-
-* Face Detection using MTCNN
-* Face Recognition using FaceNet
-* Similarity-Based Face Matching using Euclidean Distance
-* Multi-Camera Person Tracking
-* Low-Light Face Recognition Enhancement using CLAHE
-* Real-Time Audio Alert Generation
-* Timestamp and Camera-Based Tracking Logs
-* Performance Evaluation using Accuracy, Precision, Recall, and F1-Score
-* Support for CCTV-Style Surveillance Videos
+In addition to face recognition, the system captures detection snapshots, maintains missing-person profile information, and displays recovery-related details when a missing individual is detected at designated surveillance checkpoints.
 
 ---
 
@@ -33,6 +17,7 @@ The project was developed as part of a Mini Project focusing on intelligent surv
 * Scikit-Learn
 * Matplotlib
 * Seaborn
+* JSON-based Metadata Storage
 
 ---
 
@@ -51,9 +36,12 @@ build_embeddings.py
 cluster_faces.py
 extract_faces.py
 recognize.py
+dual_cam_recognize.py
 multi_cam_recognize.py
 test_images.py
 webcam_capture.py
+
+person_details.json
 
 lowlight1.mp4
 lowlight2.mp4
@@ -62,75 +50,53 @@ lowlight3.mp4
 
 ---
 
-## Installation
+## Missing Person Profile Management
 
-### Clone Repository
+The system supports storing metadata associated with registered missing individuals.
 
-```bash
-git clone https://github.com/Ani2708/CCTV-Face-Detection-and-Recognition-System.git
-cd CCTV-Face-Detection-and-Recognition-System
-```
+Example information includes:
 
-### Create Virtual Environment
+* Name
+* Age
+* Address
+* Guardian / Parent Name
+* Contact Number
+* Missing Person ID
 
-```bash
-py -3.10 -m venv venv
-```
-
-Activate:
-
-```bash
-venv\Scripts\activate
-```
-
-### Install Dependencies
-
-```bash
-pip install numpy==1.26.4
-pip install torch==2.2.2 torchvision==0.17.2
-pip install facenet-pytorch
-pip install opencv-python
-pip install scikit-learn
-pip install matplotlib
-pip install seaborn
-pip install pillow
-pip install scipy
-```
-
----
-
-## Generating Face Embeddings
-
-Before running the recognition system, generate facial embeddings:
-
-```bash
-python build_embeddings.py
-```
-
-This creates:
+Profile information is stored separately from facial embeddings using:
 
 ```plaintext
-embeddings.pkl
+person_details.json
 ```
 
-which contains the FaceNet embeddings used for recognition.
+This allows identification information to be retrieved after successful face recognition.
 
 ---
 
-## Running Webcam Face Recognition
+## Detection Snapshot Capture
 
-To detect and recognize registered individuals using a webcam:
+Whenever a missing person is detected for the first time in a camera feed, the system automatically captures and stores the corresponding frame.
 
-```bash
-python recognize.py
+Generated snapshots are stored in:
+
+```plaintext
+dual_cam_recognize_frames/
+multi_cam_recognize_frames/
 ```
 
-Features:
+The saved image includes:
 
-* Real-time face detection
-* Face recognition
-* Audio alert on detection
-* Missing person identification
+* Person name
+* Camera identifier
+* Timestamp
+
+Example:
+
+```plaintext
+Anirudh_CAM_3_20260614_164207.jpg
+```
+
+This provides visual evidence of the detection event.
 
 ---
 
@@ -152,71 +118,29 @@ python multi_cam_recognize.py
 
 Features:
 
-* Three-camera support
+* Multi-camera support
 * Person tracking across cameras
 * Detection timestamps
 * Camera movement logging
 * Audio alerts
+* Automatic detected frame captures
+* Missing person profile retrieval
 
 Example Output:
 
 ```plaintext
 [ALERT] MISSING PERSON DETECTED: Anirudh at CAM 1
+
 [MOVE] Anirudh moved from CAM 1 → CAM 2
+
 [MOVE] Anirudh moved from CAM 2 → CAM 3
+
+===== PERSON DETAILS =====
+Name     : Anirudh
+Age      : 22
+Address  : Bangalore
+Guardian : Ramesh
+Phone    : 9876543210
+==========================
 ```
-
 ---
-
-## Performance Evaluation
-
-Run:
-
-```bash
-python test_images.py
-```
-
-This generates:
-
-* Accuracy
-* Precision
-* Recall
-* F1-Score
-* Confusion Matrix
-* Performance Metrics Graph
-
----
-
-## Dataset
-
-This project uses:
-
-### ChokePoint Dataset
-
-The ChokePoint dataset contains surveillance-style images and video sequences of individuals passing through multiple camera viewpoints and is widely used for face recognition research.
-
----
-
-## Methodology
-
-1. Face Detection using MTCNN
-2. Face Preprocessing and Enhancement
-3. Feature Extraction using FaceNet
-4. Embedding Generation
-5. Similarity Matching using Euclidean Distance
-6. Missing Person Identification
-7. Multi-Camera Tracking
-8. Alert Generation and Logging
-
----
-
-## Future Enhancements
-
-* Integration with real CCTV camera networks
-* Cloud-based centralized monitoring system
-* Mobile notification support
-* Database integration for missing person records
-* Support for large-scale surveillance deployments
-
----
-
