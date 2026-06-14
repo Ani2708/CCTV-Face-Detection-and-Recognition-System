@@ -1,0 +1,10 @@
+{
+    "Anirudh": {
+        "name": "Anirudh",
+        "age": 22,
+        "address": "Bangalore",
+        "guardian": "Ramesh",
+        "phone": "9876543210",
+        "missing_since": "2026-06-01"
+    }
+}

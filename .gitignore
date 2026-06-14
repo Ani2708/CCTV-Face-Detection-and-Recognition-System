@@ -65,3 +65,7 @@ desktop.ini
 
 convert_chokepoint_to_video.py
 make_test_video.py
+
+# Generated Detection Snapshots
+dual_cam_recognize_frames/
+multi_cam_recognize_frames/

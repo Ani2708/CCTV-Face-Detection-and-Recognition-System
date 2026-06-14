@@ -6,6 +6,13 @@ from facenet_pytorch import MTCNN, InceptionResnetV1
 from datetime import datetime
 from collections import deque
 import winsound
+import os
+import json
+SNAPSHOT_FOLDER = "multi_cam_recognize_frames"
+os.makedirs(SNAPSHOT_FOLDER, exist_ok=True)
+
+saved_detections = set()
+details_shown = set()
 
 EMBEDDINGS_PATH = "embeddings.pkl"
 
@@ -47,6 +54,8 @@ resnet = InceptionResnetV1(
 # =========================
 with open(EMBEDDINGS_PATH, "rb") as f:
     raw_db = pickle.load(f)
+with open("person_details.json", "r") as f:
+    person_db = json.load(f)
 
 all_embeddings = []
 labels = []
@@ -178,6 +187,22 @@ def match_face(embedding):
 # =========================
 # RECOGNITION
 # =========================
+def save_detection_frame(frame, name, cam_name):
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    filename = (
+        f"{name}_{cam_name.replace(' ','_')}_{timestamp}.jpg"
+    )
+
+    path = os.path.join(
+        SNAPSHOT_FOLDER,
+        filename
+    )
+
+    cv2.imwrite(path, frame)
+
+    print(f"[SAVED] {path}")
 def recognize_frame(frame, cam_name):
 
     global last_valid_name
@@ -242,6 +267,24 @@ def recognize_frame(frame, cam_name):
         if name != "Unknown":
 
             now = datetime.now().strftime("%H:%M:%S")
+            
+            if (
+                name in person_db and
+                cam_name == "CAM 3" and
+                name not in details_shown
+            ):
+
+                info = person_db[name]
+
+                print("\n===== PERSON DETAILS =====")
+                print(f"Name     : {info['name']}")
+                print(f"Age      : {info['age']}")
+                print(f"Address  : {info['address']}")
+                print(f"Guardian : {info['guardian']}")
+                print(f"Phone    : {info['phone']}")
+                print("==========================\n")
+
+                details_shown.add(name)
 
             # Beep only once
             if name not in camera_alerts[cam_name]:
@@ -249,6 +292,19 @@ def recognize_frame(frame, cam_name):
                 play_alert()
 
                 camera_alerts[cam_name].add(name)
+
+                detection_key = f"{name}_{cam_name}"
+                if detection_key not in saved_detections:
+
+                    save_detection_frame(
+                        frame,
+                        name,
+                        cam_name
+                    )
+
+                    saved_detections.add(
+                        detection_key
+                    )
 
             # Presence tracking
             if name not in camera_presence:

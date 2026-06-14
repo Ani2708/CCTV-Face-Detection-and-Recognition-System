@@ -6,6 +6,12 @@ from facenet_pytorch import MTCNN, InceptionResnetV1
 from datetime import datetime
 from collections import deque
 import winsound
+import os
+
+SNAPSHOT_FOLDER = "dual_cam_recognize_frames"
+os.makedirs(SNAPSHOT_FOLDER, exist_ok=True)
+
+saved_detections = set()
 
 EMBEDDINGS_PATH = "embeddings.pkl"
 
@@ -177,6 +183,25 @@ def match_face(embedding):
 # =========================
 # RECOGNITION
 # =========================
+def save_detection_frame(frame, name, cam_name):
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    filename = (
+        f"{name}_{cam_name.replace(' ','_')}_{timestamp}.jpg"
+    )
+
+    filepath = os.path.join(
+        SNAPSHOT_FOLDER,
+        filename
+    )
+
+    cv2.imwrite(filepath, frame)
+
+    print(
+        f"[FRAME SAVED] {filepath}"
+    )
+
 def recognize_frame(frame, cam_name):
 
     global last_valid_name
@@ -248,6 +273,20 @@ def recognize_frame(frame, cam_name):
                 play_alert()
 
                 camera_alerts[cam_name].add(name)
+
+                detection_key = f"{name}_{cam_name}"
+
+                if detection_key not in saved_detections:
+
+                    save_detection_frame(
+                        frame.copy(),
+                        name,
+                        cam_name
+                    )
+
+                    saved_detections.add(
+                        detection_key
+                    )
 
             # Presence tracking
             if name not in camera_presence:
